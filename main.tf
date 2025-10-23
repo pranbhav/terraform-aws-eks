@@ -31,7 +31,17 @@ resource "aws_eks_cluster" "this" {
   role_arn                  = local.cluster_role
   version                   = var.cluster_version
   enabled_cluster_log_types = var.cluster_enabled_log_types
-
+  lifecycle {
+    ignore_changes = [
+      # common possible attribute names returned by newer EKS API
+      "zonal_shift",
+      "zonal_shifts",
+      "zonal-shift-config",
+      "settings",               # if nested settings array is used
+      "settings[*].zonal_shift",
+      "settings[*].zonal_shifts",
+    ]
+  }
   access_config {
     authentication_mode = var.authentication_mode
 
